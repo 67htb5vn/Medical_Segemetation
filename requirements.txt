@@ -1,7 +1,8 @@
-hydra-core
-opencv-python
-jupyter
-matplotlib
-tqdm
-nibabel
-numba
+# -*- coding: utf-8 -*-
+hydra-core  # quản lý cấu hình
+opencv-python  # xử lý ảnh
+jupyter  # chạy notebook
+matplotlib  # vẽ hình
+tqdm  # thanh tiến trình
+nibabel  # đọc file ảnh y khoa .nii
+numba  # tăng tốc tính toán số học

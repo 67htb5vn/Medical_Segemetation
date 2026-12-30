@@ -1,18 +1,18 @@
 # project root working directory, automatically read by hydra (.../UNet3P)
-WORK_DIR: ${hydra:runtime.cwd}
+WORK_DIR: ${hydra:runtime.cwd}  # thư mục gốc, Hydra tự lấy từ nơi chạy lệnh
 
-DATA_PREPARATION:
+DATA_PREPARATION:  # cấu hình tiền xử lý dữ liệu LiTS
   # unprocessed LiTS scan data paths, for custom data training skip this section details
-  SCANS_TRAIN_DATA_PATH: "/data/Training Batch 2/"
-  SCANS_VAL_DATA_PATH: "/data/Training Batch 1/"
+  SCANS_TRAIN_DATA_PATH: "/data/Training Batch 2/"  # dữ liệu gốc dùng để huấn luyện
+  SCANS_VAL_DATA_PATH: "/data/Training Batch 1/"  # dữ liệu gốc dùng để kiểm định
 
   # Resize scans to model input size
-  RESIZED_HEIGHT: ${INPUT.HEIGHT}
-  RESIZED_WIDTH: ${INPUT.WIDTH}
+  RESIZED_HEIGHT: ${INPUT.HEIGHT}  # chiều cao sau khi đổi kích thước, lấy theo INPUT
+  RESIZED_WIDTH: ${INPUT.WIDTH}  # chiều rộng sau khi đổi kích thước, lấy theo INPUT
 
   # Clip scans value in given range
-  SCAN_MIN_VALUE: -200
-  SCAN_MAX_VALUE: 250
+  SCAN_MIN_VALUE: -200  # ngưỡng dưới của giá trị pixel CT (HU)
+  SCAN_MAX_VALUE: 250  # ngưỡng trên của giá trị pixel CT (HU)
 
 # DATASET:
 #   # paths should be relative from project root path
@@ -23,105 +23,105 @@ DATA_PREPARATION:
 #     IMAGES_PATH: "/data/val/images"
 #     MASK_PATH: "/data/val/mask"
 
-DATASET:
+DATASET:  # đường dẫn dữ liệu đã xử lý
   # paths should be relative from project root path
-  TRAIN:
-    IMAGES_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/train/images"
-    MASK_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/train/mask"
-  VAL:
-    IMAGES_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/val/images"
-    MASK_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/val/mask"
+  TRAIN:  # tập huấn luyện
+    IMAGES_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/train/images"  # thư mục ảnh
+    MASK_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/train/mask"  # thư mục mask
+  VAL:  # tập kiểm định
+    IMAGES_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/val/images"  # thư mục ảnh
+    MASK_PATH: "/kaggle/input/datasets/nguyetanhmai/medicalgit2/medicalGit2/val/mask"  # thư mục mask
 
 
-MODEL:
+MODEL:  # cấu hình mô hình
   # available variants are unet3plus, unet3plus_deepsup, unet3plus_deepsup_cgm
-  TYPE: "unet3plus"
-  WEIGHTS_FILE_NAME: model_${MODEL.TYPE}
-  BACKBONE:
+  TYPE: "unet3plus"  # biến thể UNet3+ sẽ dùng
+  WEIGHTS_FILE_NAME: model_${MODEL.TYPE}  # tên file trọng số, ghép từ loại mô hình
+  BACKBONE:  # cấu hình encoder
     # available variants are unet3plus, vgg16, vgg19
-    TYPE: "vgg19"
+    TYPE: "vgg19"  # loại encoder sẽ dùng
 
-DATA_GENERATOR_TYPE: "DALI_GENERATOR"  # options are TF_GENERATOR or DALI_GENERATOR
-SEED: 5  # for result's reproducibility
-VERBOSE: 1  # For logs printing details, available options are 0, 1, 2
-DATALOADER_WORKERS: 3  # number of workers used for data loading
-SHOW_CENTER_CHANNEL_IMAGE: True  # only true for UNet3+ for custom dataset it should be False
+DATA_GENERATOR_TYPE: "DALI_GENERATOR"  # options are TF_GENERATOR or DALI_GENERATOR - loại bộ sinh dữ liệu
+SEED: 5  # for result's reproducibility - seed ngẫu nhiên để kết quả lặp lại được
+VERBOSE: 1  # For logs printing details, available options are 0, 1, 2 - mức độ in log
+DATALOADER_WORKERS: 3  # number of workers used for data loading - số luồng nạp dữ liệu
+SHOW_CENTER_CHANNEL_IMAGE: True  # only true for UNet3+ for custom dataset it should be False - chỉ hiển thị kênh giữa của ảnh
 
 # Model input shape
-INPUT:
-  HEIGHT: 320
-  WIDTH: 320
-  CHANNELS: 3
+INPUT:  # kích thước ảnh đầu vào
+  HEIGHT: 320  # chiều cao
+  WIDTH: 320  # chiều rộng
+  CHANNELS: 3  # số kênh
 
 # Model output classes
-OUTPUT:
-  CLASSES: 2
+OUTPUT:  # đầu ra của mô hình
+  CLASSES: 2  # số lớp cần phân đoạn, tính cả nền
 
 
-HYPER_PARAMETERS:
-  EPOCHS: 10
-  BATCH_SIZE: 4  # specify per gpu batch size
-  LEARNING_RATE: 5e-5  # 0.1, 1e-3, 3e-4, 5e-5
+HYPER_PARAMETERS:  # siêu tham số huấn luyện
+  EPOCHS: 10  # số vòng lặp qua toàn bộ dữ liệu
+  BATCH_SIZE: 4  # specify per gpu batch size - số ảnh mỗi batch trên một GPU
+  LEARNING_RATE: 5e-5  # 0.1, 1e-3, 3e-4, 5e-5 - tốc độ học, các giá trị bên cạnh là gợi ý để thử
 
 
-CALLBACKS:
+CALLBACKS:  # các callback khi huấn luyện
   # paths should be relative from project root path
-  TENSORBOARD:
-    PATH: "/checkpoint/tb_logs"
+  TENSORBOARD:  # log TensorBoard
+    PATH: "/checkpoint/tb_logs"  # thư mục lưu log
 
-  EARLY_STOPPING:
-    PATIENCE: 100
+  EARLY_STOPPING:  # dừng sớm
+    PATIENCE: 100  # số epoch chờ khi không cải thiện
 
-  MODEL_CHECKPOINT:
-    PATH: "/checkpoint"
-    SAVE_WEIGHTS_ONLY: True
-    SAVE_BEST_ONLY: True
+  MODEL_CHECKPOINT:  # lưu mô hình
+    PATH: "/checkpoint"  # thư mục lưu trọng số
+    SAVE_WEIGHTS_ONLY: True  # chỉ lưu trọng số, không lưu cả mô hình
+    SAVE_BEST_ONLY: True  # chỉ lưu khi kết quả tốt nhất
 
-  CSV_LOGGER:
-    PATH: "/checkpoint"
-    APPEND_LOGS: False
-
-
-PREPROCESS_DATA:
-  RESIZE:
-    VALUE: True  # if True, resize to input height and width
-    HEIGHT: ${INPUT.HEIGHT}
-    WIDTH: ${INPUT.WIDTH}
-
-  IMAGE_PREPROCESSING_TYPE: "normalize"
-
-  NORMALIZE_MASK:
-    VALUE: False  # if True, divide mask by given value
-    NORMALIZE_VALUE: 255
-
-  SHUFFLE:
-    TRAIN:
-      VALUE: True
-    VAL:
-      VALUE: False
+  CSV_LOGGER:  # ghi log ra CSV
+    PATH: "/checkpoint"  # thư mục lưu file CSV
+    APPEND_LOGS: False  # False: ghi đè file cũ, True: ghi nối tiếp
 
 
-USE_MULTI_GPUS:
-  VALUE: True  # If True use multiple gpus for training
+PREPROCESS_DATA:  # tiền xử lý dữ liệu trước khi đưa vào mô hình
+  RESIZE:  # đổi kích thước ảnh và mask
+    VALUE: True  # if True, resize to input height and width - bật hoặc tắt đổi kích thước
+    HEIGHT: ${INPUT.HEIGHT}  # chiều cao, lấy theo INPUT
+    WIDTH: ${INPUT.WIDTH}  # chiều rộng, lấy theo INPUT
+
+  IMAGE_PREPROCESSING_TYPE: "normalize"  # chia pixel cho 255 để đưa về 0-1
+
+  NORMALIZE_MASK:  # chuẩn hóa giá trị mask
+    VALUE: False  # if True, divide mask by given value - bật hoặc tắt chuẩn hóa mask
+    NORMALIZE_VALUE: 255  # giá trị dùng để chia
+
+  SHUFFLE:  # xáo trộn dữ liệu
+    TRAIN:  # tập huấn luyện
+      VALUE: True  # có xáo trộn
+    VAL:  # tập kiểm định
+      VALUE: False  # không xáo trộn
+
+
+USE_MULTI_GPUS:  # cấu hình nhiều GPU
+  VALUE: True  # If True use multiple gpus for training - bật hoặc tắt chế độ nhiều GPU
   # GPU_IDS: Could be integer or list of integers.
   # In case Integer: if integer value is -1 then it uses all available gpus.
   # otherwise if positive number, then use given number of gpus.
   # In case list of Integers: each integer will be considered as gpu id
   # e.g. [4, 5, 7] means use gpu 5,6 and 8 for training/evaluation
-  GPU_IDS: -1
+  GPU_IDS: -1  # -1: dùng tất cả GPU
 
 
-OPTIMIZATION:
-  AMP: True  # Automatic Mixed Precision(AMP)
-  XLA: True  # Accelerated Linear Algebra(XLA)
+OPTIMIZATION:  # tối ưu tốc độ huấn luyện
+  AMP: True  # Automatic Mixed Precision(AMP) - tính toán độ chính xác hỗn hợp
+  XLA: True  # Accelerated Linear Algebra(XLA) - biên dịch bằng XLA
 
 
 # to stop hydra from storing logs files
 # logs will be stored in outputs directory
-defaults:
-  - _self_
-  - override hydra/hydra_logging: disabled
-  - override hydra/job_logging: disabled
+defaults:  # danh sách cấu hình mặc định của Hydra
+  - _self_  # nạp chính file này trước
+  - override hydra/hydra_logging: disabled  # tắt log nội bộ của Hydra
+  - override hydra/job_logging: disabled  # tắt log của chương trình do Hydra quản lý
 
-hydra:
-  output_subdir: null
+hydra:  # cấu hình riêng của Hydra
+  output_subdir: null  # không tạo thư mục con để lưu cấu hình
